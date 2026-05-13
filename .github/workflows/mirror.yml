@@ -21,9 +21,11 @@ jobs:
       - name: Pull and Retag
         run: |
           IMAGE="${{ github.event.inputs.image }}"
-          # 将 / 替换为 _ 以符合 ghcr.io 命名规范
-          SAFE_NAME=$(echo "$IMAGE" | tr '/' '_')
-          TARGET="ghcr.io/${{ github.repository_owner }}/docker-mirror/${SAFE_NAME}"
+          # ghcr.io 要求全部小写
+          OWNER_LC=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          # 将 / 替换为 _，将 - 替换为 _ 以符合规范
+          SAFE_NAME=$(echo "$IMAGE" | tr '/-' '__')
+          TARGET="ghcr.io/${OWNER_LC}/docker-mirror/${SAFE_NAME}"
           
           echo "Pulling $IMAGE..."
           docker pull "$IMAGE"
